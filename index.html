@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>홀랜드, 제대로 이해하기</title>
+<style>
+:root{--cream:#FFFBF2;--ink:#1A1A1A;--coral:#FF7566;--char:#2E2E2E;--gray:#E4E3E0;--green:#4FA36B;--dim:#8A8A85}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
+.screen{min-height:100vh;min-height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.hd{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;border-bottom:3px solid var(--ink);padding-bottom:8px}
+.hd .t{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;margin:0;line-height:1.2}
+.hd .s{font-size:.875rem;font-weight:700}
+.hd .r{margin-left:auto;font-weight:800;font-size:1rem;display:flex;align-items:center;gap:8px}
+.star{font-weight:700}
+.ft{margin-top:auto;border-top:3px solid var(--ink);display:flex;justify-content:space-between;gap:8px;font-size:.75rem;padding:6px 0 max(8px,env(safe-area-inset-bottom))}
+.content{flex:1;display:flex;flex-direction:column;gap:12px;padding:12px 0 16px}
+.trk{height:12px;border:2px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.trk>i{display:block;height:100%;background:var(--coral)}
+.pg{margin-top:10px}
+.q{font-size:clamp(1.25rem,1.05rem + 1vw,1.5rem);font-weight:800;line-height:1.45;letter-spacing:-.02em;margin:4px 0 0}
+.q:focus,[tabindex="-1"]:focus{outline:none}
+.q strong{text-decoration:underline;text-underline-offset:4px}
+.box{background:var(--gray);border-radius:12px;padding:10px 14px;font-size:1rem;font-weight:700;line-height:1.7}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:9px 12px;background:#fff;border:2px solid var(--ink);border-radius:14px;font-size:clamp(1rem,.95rem + .25vw,1.125rem);font-weight:700;text-align:left;line-height:1.4;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .15s,border-color .15s}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:.8125rem;display:flex;align-items:center;justify-content:center;font-family:Consolas,"Courier New",monospace}
+.opt .tx{flex:1}
+.tag{flex:none;font-size:.8125rem;font-weight:800;padding:2px 9px;border:2px solid var(--ink);border-radius:999px;background:#fff;white-space:nowrap}
+.opt.ok{background:var(--green)}
+.opt.no{background:var(--coral)}
+.opt.dim{background:#F4F1EA;color:#4a4a47;border-color:var(--dim)}
+.opt.dim .num{background:var(--dim)}
+.opt[aria-disabled=true]{cursor:default}
+.fb{border:2px solid var(--ink);border-radius:14px;background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.fb .h{font-weight:800;font-size:1.125rem;margin:0}
+.fb p{margin:0;line-height:1.65}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;padding:6px 28px;border:2px solid var(--ink);border-radius:999px;background:var(--coral);color:var(--ink);font-size:1.0625rem;font-weight:800;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pl{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-weight:800;font-size:.875rem;background:#fff}
+.pl.ok{background:var(--green)}.pl.no{background:var(--coral)}.pl.g{background:var(--gray)}
+.explain{background:var(--gray);border-radius:14px;padding:12px 14px;line-height:1.7;margin:0}
+.lbl{font-size:.8125rem;font-weight:800;margin:0 0 2px}
+.ans{display:flex;flex-direction:column;gap:8px}
+.ans div{display:flex;gap:8px;align-items:flex-start;line-height:1.5}
+.ans .pl{flex:none}
+.hex{display:block;margin:0 auto;max-width:100%;height:auto}
+.title{font-size:clamp(2.1rem,1.6rem + 3vw,3.4rem);font-weight:800;line-height:1.12;letter-spacing:-.05em;margin:4px 0 0}
+.en{font-size:1.25rem;font-weight:800;margin:4px 0 0}
+.notice{border:2px solid var(--ink);border-radius:14px;background:#fff;padding:10px 12px;font-size:.9375rem;line-height:1.6;margin:0}
+.notice b{background:var(--coral);padding:0 3px}
+.meta{font-size:.875rem;margin:0}
+.flds{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:.8125rem;font-weight:800}
+.fld input{font:inherit;font-size:1rem;font-weight:400;min-height:44px;width:100%;border:2px solid var(--ink);border-radius:10px;padding:0 8px;background:#fff;color:var(--ink)}
+.small{font-size:.8125rem;margin:0}
+.kbd{display:none}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hex-sm{flex:none}
+.hex-lg{display:none}
+@media (hover:hover) and (pointer:fine){
+  .opt:not([aria-disabled=true]):hover{border-color:var(--coral)}
+  .btn:hover{background:#ff8a7d}
+  .kbd{display:inline}
+}
+.res-top{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.score{font-size:3.5rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.score small{font-size:1.25rem}
+.who{font-size:1rem;font-weight:800;margin:0}
+.when{font-size:.8125rem;margin:0}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row .top{display:flex;align-items:center;gap:8px;font-size:.875rem;font-weight:800}
+.row .nm{width:6.4em;flex:none}
+.row .trk{flex:1;height:10px}
+.row .trk>i{background:var(--char)}
+.row .ct{width:2.6em;text-align:right;flex:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px;padding-left:6.9em}
+@media (max-width:340px){.chips{padding-left:0}}
+.chip{font-size:.75rem;font-weight:700;border:1.5px solid var(--ink);border-radius:999px;padding:0 8px;background:#fff;line-height:1.6}
+.chip.p{background:var(--gray)}.chip.x{background:var(--coral)}
+.lists{font-size:.875rem;line-height:1.6;margin:0;padding:8px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff}
+.lists div{display:flex;gap:6px}.lists b{flex:none}
+.more{font-size:.8125rem;font-weight:800;text-align:center;margin:0}
+.quote{text-align:center;margin:0}
+.quote .k{display:block;font-size:.8125rem;font-weight:800;color:#B3382A}
+.quote .v{display:block;font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
+.quote .d{display:block;font-size:.9375rem}
+.guide{background:var(--gray);border-radius:12px;padding:10px 12px;font-size:.875rem;line-height:1.6;margin:0}
+.idf{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px}
+.err{border:3px solid var(--coral);background:#fff;border-radius:12px;padding:12px 16px}
+.err li{margin:4px 0}
+.teacher{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+.teacher h1{font-size:1.75rem;margin:0 0 6px}
+.teacher section{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:12px 16px;margin:14px 0}
+.teacher h2{font-size:1.125rem;margin:0 0 6px}
+.teacher .it{border-top:1px solid var(--gray);padding:10px 0}
+.teacher ol{margin:6px 0;padding-left:22px}
+.teacher .a{background:var(--green);font-weight:800;padding:0 4px}
+.teacher pre{white-space:pre-wrap;background:var(--gray);padding:10px;border-radius:8px;font-size:.875rem}
+@media (min-width:900px) and (orientation:landscape){
+  .screen{max-width:1100px;padding-left:40px;padding-right:40px}
+  .hd .t{font-size:1.75rem}
+  .content{padding-top:18px}
+  .opts.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .q.c{text-align:center;font-size:1.5rem;margin-top:12px}
+  .box.c{max-width:760px;margin:0 auto;width:100%}
+  .btn{width:auto}
+  .act{display:flex;justify-content:flex-end}
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;flex:1}
+  .split.res{align-items:start}
+  .fb.c{max-width:760px;margin:0 auto;width:100%}
+  .hex-sm{display:none}
+  .hex-lg{display:block}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<script>
+"use strict";
+/* =====================================================================
+   문항 데이터 – 선생님이 고치는 곳
+   - AREAS: 영역 5개 / SUBS: 세부 평가 요소 10개 / ITEMS: 문항 20개
+   - 문제(stem)에서 **낱말** 은 굵게 표시됩니다.
+   - box: 문제 아래 회색 상자에 들어갈 내용(점수표 등, 없으면 생략). 줄바꿈은 \n
+   - answer: 정답 보기의 id (a~d). 보기 순서는 앱에서 섞입니다.
+   ===================================================================== */
+const AREAS = [
+  { id: "C1", name: "유형 특징" },
+  { id: "C2", name: "직업 탐색" },
+  { id: "C3", name: "육각형 모형" },
+  { id: "C4", name: "결과 해석" },
+  { id: "C5", name: "검사 태도" }
+];
+
+const SUBS = [
+  { id: "C1a", area: "C1", name: "유형별 선호 활동", short: "선호 활동", type: "기본개념",
+    concept: "홀랜드는 사람들이 흥미를 느끼는 활동을 여섯 가지로 나눴어요. 현실형은 도구 · 기계 다루기와 몸 쓰기, 탐구형은 궁금한 것을 조사하고 분석하기, 예술형은 자유롭게 만들고 표현하기, 사회형은 사람을 돕고 가르치기, 진취형은 이끌고 설득하기, 관습형은 정해진 방식에 따라 기록하고 정리하기에 흥미를 느껴요.",
+    keyPoint: "여섯 유형은 성격이 아니라 '어떤 활동을 좋아하는가'로 구분해요." },
+  { id: "C1b", area: "C1", name: "상황 속 흥미 유형 찾기", short: "상황 찾기", type: "상황직무",
+    concept: "학생이 '즐겁다', '재미있다'고 느끼는 활동을 보면 흥미 유형을 짐작할 수 있어요. 무엇을 잘하는지가 아니라 무엇을 할 때 즐거운지에 집중해 보세요.",
+    keyPoint: "즐겁게 느끼는 활동이 무엇인지 보면 흥미 유형이 보여요." },
+  { id: "C2a", area: "C2", name: "직무 활동과 유형 연결", short: "직무 연결", type: "상황직무",
+    concept: "직업 이름보다 그 직업에서 실제로 하는 일(직무 활동)을 보면 관련된 흥미 유형을 찾기 쉬워요. \"이 사람은 하루 동안 어떤 활동을 할까?\"를 떠올려 보세요.",
+    keyPoint: "직업 이름이 아니라 '하는 일'을 보고 흥미 유형을 찾아요." },
+  { id: "C2b", area: "C2", name: "한 직업에 관련된 다양한 흥미 유형", short: "다양한 유형", type: "상황직무",
+    concept: "한 직업 안에도 여러 가지 일이 있어서, 한 직업이 여러 흥미 유형과 관련될 수 있어요. 그래서 \"이 직업은 ○○형 직업\"이라고 하나로 정하기보다 어떤 활동이 어떤 흥미와 관련되는지 살펴보는 것이 좋아요.",
+    keyPoint: "한 직업에도 여러 흥미 유형이 관련될 수 있어요." },
+  { id: "C3a", area: "C3", name: "유형 간 거리와 유사성", short: "거리 · 유사성", type: "기본개념", figure: "hexagon",
+    concept: "여섯 유형은 현실형 – 탐구형 – 예술형 – 사회형 – 진취형 – 관습형 순서로 육각형에 놓여요. 가까이 있는 유형일수록 흥미가 비슷한 편이고, 마주 보는 유형(R–S, I–E, A–C)은 흥미의 유사성이 상대적으로 낮아요. 그래도 한 사람이 두 흥미를 함께 가질 수는 있어요.",
+    keyPoint: "육각형에서 가까울수록 흥미가 비슷한 편이에요." },
+  { id: "C3b", area: "C3", name: "일관성 해석", short: "일관성", type: "해석적용", figure: "hexagon",
+    concept: "흥미 코드의 상위 두 유형이 육각형에서 가까울수록 '일관성이 높다'고 해요. 일관성이 높으면 두 흥미가 비슷한 성격이라 함께 살리기 쉬워요. 일관성이 낮다면 서로 다른 성격의 활동에 고루 흥미가 있다는 뜻이고, 나쁜 결과가 아니에요.",
+    keyPoint: "상위 두 유형이 육각형에서 가까울수록 일관성이 높아요." },
+  { id: "C4a", area: "C4", name: "흥미 코드와 동점 해석", short: "코드 · 동점", type: "해석적용",
+    concept: "흥미 코드는 점수가 높은 유형부터 차례로 적은 거예요(예: 사회형 1위, 예술형 2위 → SA). 점수가 같은 유형이 있으면 알파벳 순서 등으로 마음대로 순위를 정하지 않고, 같은 순위로 함께 봐요.",
+    keyPoint: "높은 점수부터 읽되, 동점이면 순위를 정하지 않고 함께 봐요." },
+  { id: "C4b", area: "C4", name: "점수 분포와 차별성", short: "차별성", type: "해석적용",
+    concept: "가장 높은 유형과 가장 낮은 유형의 점수 차이가 크면 '차별성이 높다'고 해요. 특히 좋아하는 흥미가 뚜렷하다는 뜻이에요. 점수가 고르게 비슷하면 차별성이 낮은 것이고, 여러 흥미를 가지고 있거나 아직 흥미가 뚜렷해지는 중이라는 뜻이라 나쁜 결과가 아니에요.",
+    keyPoint: "점수 차이가 뚜렷하면 차별성이 높고, 고르면 낮아요. 어느 쪽도 나쁜 결과는 아니에요." },
+  { id: "C5a", area: "C5", name: "흥미와 적성의 구분", short: "흥미 · 적성", type: "기본개념",
+    concept: "흥미는 '좋아하는 것', 적성은 '잘할 수 있는 능력'이에요. 흥미 검사는 좋아하는 활동을 알려 줄 뿐, 잘하는 것이나 앞으로 가질 직업을 정해 주지 않아요.",
+    keyPoint: "흥미(좋아하는 것)와 적성(잘하는 것)은 다를 수 있어요." },
+  { id: "C5b", area: "C5", name: "검사 결과의 올바른 활용과 변화 가능성", short: "활용 · 변화", type: "상황직무",
+    concept: "흥미는 새로운 경험을 하면서 바뀔 수 있어요. 검사 결과는 나를 이해하는 참고 자료로 쓰고, 직접 경험해 보면서 흥미와 적성을 함께 살펴보는 것이 좋아요.",
+    keyPoint: "검사 결과는 참고 자료이고, 흥미는 경험에 따라 바뀔 수 있어요." }
+];
+
+const ITEMS = [
+  { id: "C1a-1", sub: "C1a", difficulty: 1,
+    stem: "다음 중 탐구형(I)의 흥미와 가장 관련 깊은 활동은?",
+    choices: [
+      { id: "a", text: "친구들 앞에서 행사를 진행하며 의견을 모으기" },
+      { id: "b", text: "궁금한 현상의 원인을 자료와 실험으로 알아보기" },
+      { id: "c", text: "학급 자료를 정해진 기준에 맞게 분류하기" },
+      { id: "d", text: "고장 난 자전거를 직접 분해해서 고치기" } ],
+    answer: "b",
+    explanation: "궁금한 것을 조사하고 원리를 밝히는 활동은 탐구형과 관련 깊어요. 행사 진행은 진취형, 자료 분류는 관습형, 자전거 고치기는 현실형 활동이에요." },
+  { id: "C1a-2", sub: "C1a", difficulty: 1,
+    stem: "'사람을 돕고, 가르치고, 이야기를 들어 주는 활동'에 흥미가 많은 유형은?",
+    choices: [
+      { id: "a", text: "진취형(E)" }, { id: "b", text: "예술형(A)" },
+      { id: "c", text: "관습형(C)" }, { id: "d", text: "사회형(S)" } ],
+    answer: "d",
+    explanation: "사람을 돕고 가르치는 활동에 흥미를 느끼는 것은 사회형이에요." },
+  { id: "C1b-1", sub: "C1b", difficulty: 2,
+    stem: "하린이는 동아리 시간에 노래 가사를 직접 쓰고, 친구들과 짧은 영상을 기획해 촬영할 때 가장 즐겁다고 한다. 하린이가 즐기는 활동과 가장 관련 깊은 흥미 유형은?",
+    choices: [
+      { id: "a", text: "예술형(A)" }, { id: "b", text: "관습형(C)" },
+      { id: "c", text: "현실형(R)" }, { id: "d", text: "탐구형(I)" } ],
+    answer: "a",
+    explanation: "가사 쓰기와 영상 만들기처럼 새롭게 만들고 표현하는 활동은 예술형과 관련 깊어요." },
+  { id: "C1b-2", sub: "C1b", difficulty: 2,
+    stem: "시우는 학급 물품 대여 장부를 정해진 양식에 맞춰 기록하고, 빠진 물건이 없는지 하나하나 확인하는 일을 맡았을 때 가장 재미있었다고 한다. 시우가 즐긴 활동과 가장 관련 깊은 흥미 유형은?",
+    choices: [
+      { id: "a", text: "예술형(A)" }, { id: "b", text: "사회형(S)" },
+      { id: "c", text: "관습형(C)" }, { id: "d", text: "진취형(E)" } ],
+    answer: "c",
+    explanation: "정해진 방식에 따라 기록하고 꼼꼼히 확인하는 활동은 관습형과 관련 깊어요." },
+  { id: "C2a-1", sub: "C2a", difficulty: 2,
+    stem: "다음 중 현실형(R) 흥미와 가장 관련 깊은 직무 활동은?",
+    choices: [
+      { id: "a", text: "고객에게 상품의 장점을 설명하고 계약을 이끄는 일" },
+      { id: "b", text: "회의 기록과 예산 서류를 양식에 맞게 정리하는 일" },
+      { id: "c", text: "건물의 전기 배선을 설치하고 장비를 점검하는 일" },
+      { id: "d", text: "전시회 포스터의 색과 글자 배치를 꾸미는 일" } ],
+    answer: "c",
+    explanation: "장비와 도구를 직접 다루는 일은 현실형 흥미와 관련 깊어요. 계약 이끌기는 진취형, 서류 정리는 관습형, 포스터 꾸미기는 예술형 활동이에요." },
+  { id: "C2a-2", sub: "C2a", difficulty: 2,
+    stem: "임상 연구원은 새로운 약이 효과가 있는지 알아보기 위해 실험을 설계하고, 결과 자료를 분석해 원인을 밝힌다. 이 직무 활동과 가장 관련 깊은 흥미 유형은?",
+    choices: [
+      { id: "a", text: "사회형(S)" }, { id: "b", text: "탐구형(I)" },
+      { id: "c", text: "진취형(E)" }, { id: "d", text: "예술형(A)" } ],
+    answer: "b",
+    explanation: "실험을 설계하고 자료를 분석해 원인을 밝히는 활동은 탐구형 흥미와 관련 깊어요." },
+  { id: "C2b-1", sub: "C2b", difficulty: 2,
+    stem: "초등학교 교사가 하는 두 가지 일이다. 각 활동과 가장 관련 깊은 흥미 유형을 차례대로 바르게 짝지은 것은?",
+    box: "(가) 학생에게 개념을 설명하고 고민을 상담한다.\n(나) 학생들이 흥미를 느낄 수업 자료를 새롭게 만든다.",
+    choices: [
+      { id: "a", text: "(가) 사회형 – (나) 예술형" },
+      { id: "b", text: "(가) 진취형 – (나) 관습형" },
+      { id: "c", text: "(가) 탐구형 – (나) 현실형" },
+      { id: "d", text: "(가) 현실형 – (나) 진취형" } ],
+    answer: "a",
+    explanation: "가르치고 상담하는 일은 사회형, 새로운 자료를 만들어 표현하는 일은 예술형과 관련 깊어요. 한 직업에 여러 흥미가 함께 쓰여요." },
+  { id: "C2b-2", sub: "C2b", difficulty: 2,
+    stem: "요리사에 대한 설명으로 가장 알맞은 것은?",
+    choices: [
+      { id: "a", text: "요리사는 현실형 직업이므로 다른 흥미 유형과는 관련이 없다." },
+      { id: "b", text: "한 직업은 반드시 한 가지 흥미 유형하고만 연결된다." },
+      { id: "c", text: "요리사가 되려면 여섯 유형 점수가 모두 높아야 한다." },
+      { id: "d", text: "재료 손질은 현실형, 새 메뉴 개발은 예술형처럼 여러 흥미와 관련될 수 있다." } ],
+    answer: "d",
+    explanation: "요리사는 재료를 다루는 일, 새 메뉴를 만드는 일, 식당을 운영하는 일 등 여러 활동을 하므로 여러 흥미 유형과 관련될 수 있어요." },
+  { id: "C3a-1", sub: "C3a", difficulty: 2,
+    stem: "홀랜드 육각형 모형에서 탐구형(I)과 마주 보고 있어, 흥미의 유사성이 상대적으로 가장 낮은 유형은?",
+    choices: [
+      { id: "a", text: "예술형(A)" }, { id: "b", text: "현실형(R)" },
+      { id: "c", text: "사회형(S)" }, { id: "d", text: "진취형(E)" } ],
+    answer: "d",
+    explanation: "탐구형과 진취형은 육각형에서 마주 보고 있어 흥미의 유사성이 상대적으로 낮아요. 예술형과 현실형은 탐구형의 이웃이에요." },
+  { id: "C3a-2", sub: "C3a", difficulty: 2,
+    stem: "홀랜드 육각형 모형에 대한 설명으로 옳은 것은?",
+    choices: [
+      { id: "a", text: "육각형에서 가까이 있는 유형일수록 흥미가 비슷한 편이다." },
+      { id: "b", text: "마주 보는 두 유형은 한 사람에게서 함께 높게 나올 수 없다." },
+      { id: "c", text: "육각형의 위쪽에 있는 유형일수록 더 좋은 흥미이다." },
+      { id: "d", text: "바로 이웃한 두 유형은 서로 정반대의 흥미를 뜻한다." } ],
+    answer: "a",
+    explanation: "가까운 유형일수록 흥미가 비슷한 편이에요. 마주 보는 유형도 함께 높게 나올 수 있고, 더 좋은 유형은 없어요." },
+  { id: "C3b-1", sub: "C3b", difficulty: 2,
+    stem: "서준이의 흥미 코드는 IA로, 두 유형이 육각형에서 이웃해 있다. 이 결과에 대한 해석으로 알맞은 것은?",
+    choices: [
+      { id: "a", text: "두 유형이 이웃해 있으면 차별성이 높다는 뜻이다." },
+      { id: "b", text: "두 흥미가 비슷한 편이라 일관성이 높다고 볼 수 있다." },
+      { id: "c", text: "일관성이 높으므로 앞으로 탐구형 직업만 골라야 한다." },
+      { id: "d", text: "이웃한 두 유형은 흥미가 반대이므로 하나를 골라야 한다." } ],
+    answer: "b",
+    explanation: "이웃한 두 유형은 흥미가 비슷한 편이라 일관성이 높다고 해요. 일관성과 차별성은 서로 다른 개념이에요." },
+  { id: "C3b-2", sub: "C3b", difficulty: 2,
+    stem: "민준이의 흥미 코드는 RS로, 두 유형이 육각형에서 마주 보고 있어 일관성이 낮게 나왔다. 가장 알맞은 해석은?",
+    choices: [
+      { id: "a", text: "검사가 잘못된 것이니 결과를 무시하는 것이 좋다." },
+      { id: "b", text: "두 유형 중 하나를 골라 다른 흥미는 포기해야 한다." },
+      { id: "c", text: "두 흥미를 함께 살릴 수 있는 활동을 찾아본다." },
+      { id: "d", text: "일관성이 낮으면 진로를 정할 수 없다는 뜻이다." } ],
+    answer: "c",
+    explanation: "일관성이 낮은 것은 나쁜 결과가 아니라 성격이 다른 두 활동에 모두 흥미가 있다는 뜻이에요. 예를 들어 운동을 가르치는 일처럼 두 흥미를 함께 살릴 수 있어요." },
+  { id: "C4a-1", sub: "C4a", difficulty: 2,
+    stem: "은우의 검사 점수가 다음과 같다. 가장 알맞은 해석은?",
+    box: "사회형 82 · 예술형 82 · 탐구형 60\n진취형 45 · 관습형 30 · 현실형 25",
+    choices: [
+      { id: "a", text: "알파벳 순서에 따라 흥미 코드를 AS로 정한다." },
+      { id: "b", text: "동점이 있으니 검사를 다시 해야만 결과를 쓸 수 있다." },
+      { id: "c", text: "동점인 두 유형은 빼고 탐구형을 가장 높은 흥미로 본다." },
+      { id: "d", text: "사회형과 예술형을 순위 없이 함께 가장 높은 흥미로 본다." } ],
+    answer: "d",
+    explanation: "사회형과 예술형이 82점으로 같으므로 순위를 정하지 않고 둘 다 가장 높은 흥미로 봐요." },
+  { id: "C4a-2", sub: "C4a", difficulty: 2,
+    stem: "도현이의 검사 점수가 다음과 같다. 가장 알맞은 해석은?",
+    box: "탐구형 78 · 현실형 65 · 관습형 65\n예술형 50 · 사회형 40 · 진취형 30",
+    choices: [
+      { id: "a", text: "탐구형이 가장 높고, 현실형과 관습형이 같은 점수로 그다음이다." },
+      { id: "b", text: "현실형이 탐구형과 이웃해 있으니 현실형을 2위로 본다." },
+      { id: "c", text: "알파벳 순서에 따라 관습형을 2위로 보고 코드를 IC로 정한다." },
+      { id: "d", text: "가장 높은 탐구형만 의미가 있고 나머지는 볼 필요가 없다." } ],
+    answer: "a",
+    explanation: "1위는 탐구형이고, 현실형과 관습형은 65점으로 같아서 순위를 정하지 않고 함께 2위로 봐요." },
+  { id: "C4b-1", sub: "C4b", difficulty: 2,
+    stem: "두 학생의 검사 결과를 보고 한 설명으로 옳은 것은?",
+    box: "가윤: 사회형 90점, 나머지 다섯 유형은 20~35점\n나윤: 여섯 유형 모두 50~60점",
+    choices: [
+      { id: "a", text: "나윤이는 모든 유형 점수가 비슷하므로 차별성이 높다." },
+      { id: "b", text: "가윤이는 사회형과 관련된 직업만 가질 수 있다." },
+      { id: "c", text: "가윤이는 차별성이 높고, 나윤이는 차별성이 낮다." },
+      { id: "d", text: "차별성이 낮은 나윤이는 흥미가 부족하다는 뜻이다." } ],
+    answer: "c",
+    explanation: "가장 높은 점수와 낮은 점수의 차이가 큰 가윤이는 차별성이 높고, 점수가 고른 나윤이는 차별성이 낮아요. 차별성이 낮다고 흥미가 부족한 것은 아니에요." },
+  { id: "C4b-2", sub: "C4b", difficulty: 2,
+    stem: "서아의 검사 결과는 여섯 유형 점수가 모두 45~55점으로 비슷하다. 가장 알맞은 해석은?",
+    choices: [
+      { id: "a", text: "차별성이 낮으므로 진로를 정하기 어려운 나쁜 결과이다." },
+      { id: "b", text: "차별성이 낮은 편이니 다양한 활동을 경험하며 더 끌리는 분야를 찾아본다." },
+      { id: "c", text: "점수가 비슷하므로 모든 분야에 재능이 뛰어나다는 뜻이다." },
+      { id: "d", text: "점수가 비슷하므로 일관성이 높다는 뜻이다." } ],
+    answer: "b",
+    explanation: "점수가 고르면 차별성이 낮은 편이에요. 여러 경험을 하면서 특히 끌리는 분야를 찾아가면 돼요. 흥미 점수는 재능(적성)을 뜻하지 않아요." },
+  { id: "C5a-1", sub: "C5a", difficulty: 1,
+    stem: "흥미와 적성에 대한 설명으로 옳은 것은?",
+    choices: [
+      { id: "a", text: "흥미 점수가 높은 분야는 반드시 잘하게 된다." },
+      { id: "b", text: "흥미와 적성은 같은 뜻이다." },
+      { id: "c", text: "흥미는 좋아하는 것, 적성은 잘할 수 있는 능력으로 서로 다를 수 있다." },
+      { id: "d", text: "적성이 없는 분야에는 흥미도 생기지 않는다." } ],
+    answer: "c",
+    explanation: "좋아하는 것과 잘하는 것은 같지 않을 수 있어서 둘을 함께 살펴봐야 해요." },
+  { id: "C5a-2", sub: "C5a", difficulty: 1,
+    stem: "직업흥미검사로 알 수 있는 것으로 가장 알맞은 것은?",
+    choices: [
+      { id: "a", text: "내가 어떤 종류의 활동을 좋아하는지" },
+      { id: "b", text: "내가 어떤 일을 가장 잘할 수 있는지" },
+      { id: "c", text: "내가 앞으로 반드시 갖게 될 직업" },
+      { id: "d", text: "내 성적이 가장 많이 오를 과목" } ],
+    answer: "a",
+    explanation: "흥미검사는 좋아하는 활동을 알려 줘요. 잘하는 것(적성)이나 미래의 직업을 정해 주지는 않아요." },
+  { id: "C5b-1", sub: "C5b", difficulty: 2,
+    stem: "하준이는 1학년 때 검사에서 현실형이 가장 높았는데, 2학년 때 다시 해 보니 탐구형이 가장 높았다. 가장 알맞은 생각은?",
+    choices: [
+      { id: "a", text: "둘 중 한 번은 검사가 잘못된 것이다." },
+      { id: "b", text: "경험이 쌓이면서 흥미는 바뀔 수 있으니 자연스러운 일이다." },
+      { id: "c", text: "처음 결과만 믿고 나중 결과는 무시한다." },
+      { id: "d", text: "흥미가 바뀌는 것은 문제가 있다는 뜻이다." } ],
+    answer: "b",
+    explanation: "흥미는 새로운 경험을 하면서 바뀔 수 있어요. 그래서 검사를 가끔 다시 해 보는 것도 좋아요." },
+  { id: "C5b-2", sub: "C5b", difficulty: 2,
+    stem: "지유의 흥미 코드는 AS인데, 지유는 \"과학자가 꿈인데 탐구형이 낮게 나왔어. 꿈을 포기해야 할까?\"라고 고민한다. 가장 알맞은 조언은?",
+    choices: [
+      { id: "a", text: "결과에 맞춰 예술형이나 사회형 직업으로 꿈을 바꿔야 해." },
+      { id: "b", text: "결과가 마음에 들 때까지 검사를 여러 번 다시 해 봐." },
+      { id: "c", text: "검사 결과는 아무 의미가 없으니 신경 쓰지 않아도 돼." },
+      { id: "d", text: "결과는 참고 자료이니 과학 활동을 직접 경험하며 흥미와 적성을 살펴봐." } ],
+    answer: "d",
+    explanation: "검사 결과는 꿈을 정해 주는 것이 아니라 참고 자료예요. 직접 경험하며 나를 알아 가는 것이 중요해요." }
+];
+
+/* ============================ 설정 ============================ */
+const TOTAL = 10;               // 본 문제 수 (세부 평가 요소 수와 같음)
+const POINTS = 10;              // 본 문제 1개 점수
+const INPUT_GUARD_MS = 300;     // 새 화면이 나온 뒤 입력을 받지 않는 시간
+const TYPE_TARGET = { "기본개념": 3, "상황직무": 4, "해석적용": 3 };
+const TYPE_NAME = { "기본개념": "기본 개념", "상황직무": "상황 판단 · 직무 분석", "해석적용": "결과 해석 · 진로 적용" };
+
+/* ============================ 도우미 ============================ */
+const $app = document.getElementById("app");
+const $live = document.getElementById("live");
+const areaById = Object.fromEntries(AREAS.map(a => [a.id, a]));
+const subById = Object.fromEntries(SUBS.map(s => [s.id, s]));
+const itemsBySub = {};
+ITEMS.forEach(it => { (itemsBySub[it.sub] = itemsBySub[it.sub] || []).push(it); });
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function fmt(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
+}
+function plain(s) { return String(s).replace(/\*\*/g, ""); }
+function shuffle(arr) {           // 피셔-예이츠
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pad(n) { return String(n).padStart(2, "0"); }
+function fmtDate(d) {
+  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function choiceText(item, id) {
+  const c = item.choices.find(c => c.id === id);
+  return c ? c.text : "";
+}
+function isCorrect(item, choiceId) { return choiceId === item.answer; }   // 보기 ID로 채점
+function announce(msg) { $live.textContent = ""; setTimeout(() => { $live.textContent = msg; }, 50); }
+
+/* ============================ 데이터 검사 ============================ */
+function validate() {
+  const errors = [], warnings = [];
+  const ids = new Set();
+  if (AREAS.length !== 5) errors.push(`영역은 5개여야 하는데 ${AREAS.length}개입니다.`);
+  if (SUBS.length !== TOTAL) errors.push(`세부 평가 요소는 ${TOTAL}개여야 하는데 ${SUBS.length}개입니다.`);
+  if (ITEMS.length !== TOTAL * 2) errors.push(`문항은 ${TOTAL * 2}개여야 하는데 ${ITEMS.length}개입니다.`);
+  const subIds = new Set();
+  SUBS.forEach(s => {
+    if (subIds.has(s.id)) errors.push(`세부 평가 요소 ID가 중복됩니다: ${s.id}`);
+    subIds.add(s.id);
+    if (!areaById[s.area]) errors.push(`${s.id}: 없는 영역(${s.area})을 가리킵니다.`);
+    if (!TYPE_TARGET[s.type]) errors.push(`${s.id}: 문항 유형(type)이 올바르지 않습니다: ${s.type}`);
+    ["name", "short", "concept", "keyPoint"].forEach(k => { if (!s[k] || !String(s[k]).trim()) errors.push(`${s.id}: ${k}가 비어 있습니다.`); });
+    const list = itemsBySub[s.id] || [];
+    if (list.length !== 2) errors.push(`${s.id}: 문항이 2개여야 하는데 ${list.length}개입니다.`);
+    else if (list[0].difficulty !== list[1].difficulty) warnings.push(`${s.id}: 두 문항의 난이도가 다릅니다 (${list[0].difficulty}, ${list[1].difficulty}).`);
+  });
+  ITEMS.forEach((it, i) => {
+    const name = it.id || `${i + 1}번째 문항`;
+    if (!it.id) errors.push(`${i + 1}번째 문항에 id가 없습니다.`);
+    else if (ids.has(it.id)) errors.push(`문항 ID가 중복됩니다: ${it.id}`);
+    ids.add(it.id);
+    if (!subById[it.sub]) errors.push(`${name}: 없는 세부 평가 요소(${it.sub})를 가리킵니다.`);
+    if (![1, 2, 3].includes(it.difficulty)) errors.push(`${name}: 난이도는 1, 2, 3 중 하나여야 합니다.`);
+    if (!it.stem || !it.stem.trim()) errors.push(`${name}: 문제(stem)가 비어 있습니다.`);
+    if (!it.explanation || !it.explanation.trim()) errors.push(`${name}: 해설이 비어 있습니다.`);
+    if (!Array.isArray(it.choices) || it.choices.length !== 4) { errors.push(`${name}: 보기는 4개여야 합니다.`); return; }
+    const cids = new Set(), texts = new Set();
+    it.choices.forEach(c => {
+      if (!c.id) errors.push(`${name}: id가 없는 보기가 있습니다.`);
+      if (cids.has(c.id)) errors.push(`${name}: 보기 ID가 중복됩니다 (${c.id}).`);
+      cids.add(c.id);
+      if (!c.text || !c.text.trim()) errors.push(`${name}: 보기 ${c.id}의 글이 비어 있습니다.`);
+      else if (texts.has(c.text.trim())) errors.push(`${name}: 같은 글의 보기가 두 개 있습니다.`);
+      texts.add((c.text || "").trim());
+    });
+    if (!cids.has(it.answer)) errors.push(`${name}: 정답(answer: "${it.answer}")이 보기 ID 중에 없습니다.`);
+  });
+  const typeCount = {};
+  SUBS.forEach(s => { typeCount[s.type] = (typeCount[s.type] || 0) + 1; });
+  Object.keys(TYPE_TARGET).forEach(t => {
+    if ((typeCount[t] || 0) !== TYPE_TARGET[t]) warnings.push(`문항 유형 비율: ${TYPE_NAME[t]}이(가) ${typeCount[t] || 0}개입니다 (권장 ${TYPE_TARGET[t]}개).`);
+  });
+  return { errors, warnings };
+}
+
+/* ============================ 출제 ============================ */
+function buildPlan() {
+  const pairs = SUBS.map(s => {
+    const [main, reserve] = shuffle(itemsBySub[s.id]);
+    return { sub: s.id, area: s.area, main, reserve };
+  });
+  let order = shuffle(pairs), tries = 1;
+  const adjacent = o => o.some((p, i) => i > 0 && o[i - 1].area === p.area);
+  while (adjacent(order) && tries < 50) { order = shuffle(pairs); tries++; }
+  return order;
+}
+
+/* ============================ 상태 ============================ */
+const state = {
+  phase: "start",        // start | q | concept | result | error | teacher
+  profile: { name: "", grade: "", cls: "", num: "" },
+  attempt: 0,
+  plan: [], idx: 0, score: 0,
+  mode: "main",          // main | supp
+  item: null, order: [], selected: null, answered: false,
+  rec: {}, suppAsked: 0, suppCorrect: 0,
+  finishedAt: null
+};
+let readyAt = 0;
+
+function startAttempt() {
+  state.attempt += 1;
+  state.plan = buildPlan();
+  state.idx = 0; state.score = 0;
+  state.rec = {}; SUBS.forEach(s => { state.rec[s.id] = { main: null, supp: null }; });
+  state.suppAsked = 0; state.suppCorrect = 0; state.finishedAt = null;
+  showQuestion(state.plan[0].main, "main");
+}
+function showQuestion(item, mode) {
+  state.phase = "q"; state.mode = mode; state.item = item;
+  state.order = shuffle(item.choices.map(c => c.id));
+  state.selected = null; state.answered = false;
+  if (mode === "supp") state.suppAsked += 1;
+  render("question");
+}
+function answer(choiceId) {
+  if (state.phase !== "q" || state.answered || !state.order.includes(choiceId)) return;
+  state.answered = true; state.selected = choiceId;
+  const ok = isCorrect(state.item, choiceId);
+  const r = state.rec[state.item.sub];
+  if (state.mode === "main") { r.main = ok; if (ok) state.score += POINTS; }
+  else { r.supp = ok; if (ok) state.suppCorrect += 1; }
+  render("next");
+  if (ok) announce(`정답입니다. ${state.item.explanation}`);
+  else if (state.mode === "main") announce(`오답입니다. 정답은 ${choiceText(state.item, state.item.answer)} 입니다. 개념 설명 보기 버튼을 눌러 주세요.`);
+  else announce(`오답입니다. 정답은 ${choiceText(state.item, state.item.answer)} 입니다. ${state.item.explanation}`);
+}
+function advance() {
+  state.idx += 1;
+  if (state.idx >= TOTAL) finish();
+  else showQuestion(state.plan[state.idx].main, "main");
+}
+function finish() {
+  state.phase = "result"; state.finishedAt = new Date();
+  render("heading");
+}
+
+function act(name, v) {
+  switch (name) {
+    case "start": {
+      ["name", "grade", "cls", "num"].forEach(k => {
+        const el = document.getElementById("pf-" + k);
+        if (el) state.profile[k] = el.value.trim();
+      });
+      startAttempt(); break;
+    }
+    case "choose": answer(v); break;
+    case "concept":
+      if (state.phase === "q" && state.answered && state.mode === "main" && !isCorrect(state.item, state.selected)) {
+        state.phase = "concept"; render("heading");
+      }
+      break;
+    case "supp":
+      if (state.phase === "concept") showQuestion(state.plan[state.idx].reserve, "supp");
+      break;
+    case "next":
+      if (state.phase === "q" && state.answered) advance();
+      break;
+    case "retry":
+      if (state.phase === "result") startAttempt();
+      break;
+  }
+}
+
+/* ============================ 그림 ============================ */
+const HEX = [
+  { k: "R", n: "현실형" }, { k: "I", n: "탐구형" }, { k: "A", n: "예술형" },
+  { k: "S", n: "사회형" }, { k: "E", n: "진취형" }, { k: "C", n: "관습형" }
+];
+function hexSVG(opt) {
+  const names = opt.names !== false;
+  const W = names ? 300 : 200, H = names ? 250 : 200, cx = W / 2, cy = H / 2, r = names ? 82 : 78;
+  const pts = HEX.map((h, i) => {
+    const a = (-90 + 60 * i) * Math.PI / 180;
+    const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+    // 이름 위치: 위 · 아래는 원 바깥 위아래, 좌우는 원 옆
+    const lab = i === 0 ? { nx: x, ny: y - 24, an: "middle" } : i === 3 ? { nx: x, ny: y + 35, an: "middle" }
+      : (i === 1 || i === 2) ? { nx: x + 23, ny: y + 5, an: "start" } : { nx: x - 23, ny: y + 5, an: "end" };
+    return { ...h, x, y, ...lab };
+  });
+  const fills = ["#FF7566", "#E4E3E0", "#2E2E2E", "#FF7566", "#E4E3E0", "#2E2E2E"];
+  let s = `<svg class="hex" viewBox="0 0 ${W} ${H}" width="${opt.width || 260}" role="img" aria-label="${esc(opt.label)}">`;
+  s += `<polygon points="${pts.map(p => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ")}" fill="#fff" stroke="#1A1A1A" stroke-width="3" stroke-linejoin="round"/>`;
+  if (opt.opposites) {
+    [[0, 3], [1, 4], [2, 5]].forEach(([a, b]) => {
+      s += `<line x1="${pts[a].x}" y1="${pts[a].y}" x2="${pts[b].x}" y2="${pts[b].y}" stroke="#FF7566" stroke-width="3" stroke-dasharray="7 6"/>`;
+    });
+  }
+  pts.forEach((p, i) => {
+    const dark = fills[i] === "#2E2E2E";
+    s += `<circle cx="${p.x}" cy="${p.y}" r="17" fill="${fills[i]}" stroke="#1A1A1A" stroke-width="2.5"/>`;
+    s += `<text x="${p.x}" y="${p.y + 5.5}" text-anchor="middle" font-size="16" font-weight="800" fill="${dark ? "#fff" : "#1A1A1A"}" font-family="Malgun Gothic,Apple SD Gothic Neo,sans-serif">${p.k}</text>`;
+    if (names) s += `<text x="${p.nx}" y="${p.ny}" text-anchor="${p.an}" font-size="13" font-weight="700" fill="#1A1A1A" font-family="Malgun Gothic,Apple SD Gothic Neo,sans-serif">${p.n}</text>`;
+  });
+  return s + "</svg>";
+}
+const HEX_LABEL = "홀랜드 육각형 그림. 맨 위 현실형(R)부터 시계 방향으로 탐구형(I), 예술형(A), 사회형(S), 진취형(E), 관습형(C)이 놓여 있다.";
+const HEX_LABEL_OPP = HEX_LABEL + " 마주 보는 짝인 현실형과 사회형, 탐구형과 진취형, 예술형과 관습형이 점선으로 이어져 있다.";
+
+/* ============================ 화면 ============================ */
+function footer(left, right) {
+  return `<footer class="ft"><span>${left}</span><span>${right || ""}</span></footer>`;
+}
+const FOOT = "진로와 직업 · 홀랜드, 제대로 이해하기";
+
+function viewStart() {
+  const p = state.profile;
+  const fld = (k, label, attrs) => `<label class="fld" for="pf-${k}">${label}<input id="pf-${k}" value="${esc(p[k])}" ${attrs} autocomplete="off"></label>`;
+  return `<div class="screen">
+  <div class="content">
+    <div class="split">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:flex-end" aria-hidden="true"><span class="star">✳</span></div>
+        <div class="hero"><h1 class="title" tabindex="-1" data-focus>홀랜드,<br>제대로 이해하기</h1><div class="hex-sm">${hexSVG({ label: HEX_LABEL, names: false, width: 104 })}</div></div>
+        <p class="en" lang="en">Holland Check-up</p>
+        <p class="notice">이 활동은 <b>실제 흥미검사가 아니에요.</b> 홀랜드 검사와 결과 해석을 제대로 이해했는지 확인하는 형성평가예요.</p>
+        <p class="meta">10문제 · 시간 제한 없음 · 틀리면 개념을 다시 보고 비슷한 문제를 한 번 더 풀어요.</p>
+        <div class="flds">
+          ${fld("name", "이름", 'type="text" maxlength="20" enterkeyhint="next"')}
+          ${fld("grade", "학년", 'type="text" inputmode="numeric" maxlength="2"')}
+          ${fld("cls", "반", 'type="text" inputmode="numeric" maxlength="2"')}
+          ${fld("num", "번호", 'type="text" inputmode="numeric" maxlength="3"')}
+        </div>
+        <p class="small">입력하지 않아도 시작할 수 있어요. 결과 화면을 제출할 때 필요해요.</p>
+        <div><button class="btn" data-act="start" data-primary>시작하기 →</button></div>
+        <p class="small">새로고침하면 처음부터 다시 시작돼요.</p>
+      </div>
+      <div class="hex-lg">${hexSVG({ label: HEX_LABEL, width: 360 })}</div>
+    </div>
+  </div>
+  ${footer("진로와 직업", "형성평가")}
+</div>`;
+}
+
+function viewQuestion() {
+  const it = state.item, sub = subById[it.sub], area = areaById[sub.area];
+  const n = state.idx + 1, supp = state.mode === "supp", last = state.idx === TOTAL - 1;
+  const opts = state.order.map((cid, i) => {
+    let cls = "opt", tag = "";
+    if (state.answered) {
+      if (cid === it.answer) { cls += " ok"; tag = `<span class="tag">○ 정답</span>`; }
+      else if (cid === state.selected) { cls += " no"; tag = `<span class="tag">× 내 답</span>`; }
+      else cls += " dim";
+    }
+    const dis = state.answered ? ' aria-disabled="true"' : "";
+    return `<button class="${cls}" data-act="choose" data-v="${cid}"${dis}><span class="num" aria-hidden="true">${pad(i + 1)}</span><span class="sr">${i + 1}번</span><span class="tx">${esc(choiceText(it, cid))}</span>${tag}</button>`;
+  }).join("");
+  let fb = "";
+  if (state.answered) {
+    const ok = isCorrect(it, state.selected);
+    const nextBtn = `<button class="btn" data-act="next" data-primary data-focus>${last ? "결과 보기 →" : "다음 문제 →"}</button>`;
+    if (ok) {
+      fb = `<p class="h">○ 정답이에요${supp ? " (보충 문제)" : ` <span class="small">+${POINTS}점</span>`}</p><p>${fmt(it.explanation)}</p><div class="act">${nextBtn}</div>`;
+    } else if (!supp) {
+      fb = `<p class="h">× 오답이에요</p><p>초록색 <b>○ 정답</b> 보기를 확인하세요. 개념을 먼저 살펴보고 비슷한 문제를 한 번 더 풀어 봐요.</p><div class="act"><button class="btn" data-act="concept" data-primary data-focus>개념 설명 보기 →</button></div>`;
+    } else {
+      fb = `<p class="h">× 오답이에요</p><p><b>정답:</b> ${esc(choiceText(it, it.answer))}</p><p>${fmt(it.explanation)}</p><div class="act">${nextBtn}</div>`;
+    }
+    fb = `<div class="fb c" id="fb">${fb}</div>`;
+  }
+  return `<div class="screen">
+  <header class="hd">
+    <h1 class="t" style="font-size:inherit;margin:0"><span class="t">Q${n}</span><span class="s"> / ${TOTAL}</span></h1>
+    <span class="s">${esc(area.name)}</span>
+    ${supp ? `<span class="pl g">보충 문제</span>` : ""}
+    <span class="r"><span aria-label="점수 ${state.score}점">${state.score}점</span><span class="star" aria-hidden="true">✳</span></span>
+  </header>
+  <div class="trk pg" role="progressbar" aria-valuemin="0" aria-valuemax="${TOTAL}" aria-valuenow="${n}" aria-label="${TOTAL}문제 중 ${n}번째${supp ? ", 보충 문제" : ""}"><i style="width:${n / TOTAL * 100}%"></i></div>
+  <div class="content">
+    <h2 class="q c" tabindex="-1" data-focus>${fmt(it.stem)}</h2>
+    ${it.box ? `<div class="box c">${fmt(it.box)}</div>` : ""}
+    <div class="opts grid" role="group" aria-label="보기">${opts}</div>
+    ${fb}
+  </div>
+  ${footer(FOOT, `<span class="kbd">키보드 1~4로 선택 · Enter로 다음</span>`)}
+</div>`;
+}
+
+function viewConcept() {
+  const it = state.item, sub = subById[it.sub];
+  const fig = sub.figure === "hexagon" ? hexSVG({ label: HEX_LABEL_OPP, opposites: true, width: 380 }) : "";
+  const body = `<div style="display:flex;flex-direction:column;gap:12px">
+      <div class="ans">
+        <div><span class="pl no">× 내 답</span><span>${esc(choiceText(it, state.selected))}</span></div>
+        <div><span class="pl ok">○ 정답</span><span>${esc(choiceText(it, it.answer))}</span></div>
+      </div>
+      <div><p class="lbl">이 문제 해설</p><p style="margin:0;line-height:1.65">${fmt(it.explanation)}</p></div>
+      <div><p class="lbl">개념 다시 보기 · ${esc(sub.name)}</p><p class="explain">${fmt(sub.concept)}</p></div>
+      <div class="act"><button class="btn" data-act="supp" data-primary>비슷한 문제 풀기 →</button></div>
+    </div>`;
+  return `<div class="screen">
+  <header class="hd"><h1 class="t" tabindex="-1" data-focus>개념 다시 보기</h1><span class="s">Q${state.idx + 1} · ${esc(areaById[sub.area].name)}</span><span class="r"><span class="star" aria-hidden="true">✳</span></span></header>
+  <div class="content">
+    ${fig ? `<div class="split"><div>${fig}</div>${body}</div>` : body}
+  </div>
+  ${footer(FOOT, "보충 문제 1개")}
+</div>`;
+}
+
+function summarize() {
+  const st = {};
+  SUBS.forEach(s => {
+    const r = state.rec[s.id];
+    st[s.id] = r.main ? "ok" : (r.supp ? "partial" : "review");
+  });
+  return st;
+}
+function viewResult() {
+  const st = summarize();
+  const p = state.profile;
+  const partial = SUBS.filter(s => st[s.id] === "partial");
+  const review = SUBS.filter(s => st[s.id] === "review");
+  const allRight = partial.length === 0 && review.length === 0;
+  const allWrong = SUBS.every(s => state.rec[s.id].main === false);
+  const idParts = [p.grade && `${p.grade}학년`, p.cls && `${p.cls}반`, p.num && `${p.num}번`].filter(Boolean).join(" ");
+  let who;
+  if (p.name) who = `<p class="who">${esc(p.name)}${idParts ? ` <span style="font-weight:400">· ${esc(idParts)}</span>` : ""}</p>`;
+  else {
+    const f = (k, l, a) => `<label class="fld" for="rf-${k}">${l}<input id="rf-${k}" data-pf="${k}" value="${esc(p[k])}" ${a} autocomplete="off"></label>`;
+    who = `<div><p class="small" style="font-weight:800;color:#B3382A;margin-bottom:4px">캡처하기 전에 이름을 적어 주세요</p><div class="idf">${f("name", "이름", 'type="text" maxlength="20"')}${f("grade", "학년", 'type="text" inputmode="numeric" maxlength="2"')}${f("cls", "반", 'type="text" inputmode="numeric" maxlength="2"')}${f("num", "번호", 'type="text" inputmode="numeric" maxlength="3"')}</div></div>`;
+  }
+  const mark = { ok: "○", partial: "△", review: "×" };
+  const rows = AREAS.map(a => {
+    const subs = SUBS.filter(s => s.area === a.id);
+    const right = subs.filter(s => state.rec[s.id].main).length;
+    const chips = subs.map(s => {
+      const k = st[s.id], cls = k === "ok" ? "chip" : k === "partial" ? "chip p" : "chip x";
+      const word = k === "ok" ? "이해" : k === "partial" ? "보충 확인" : "추가 복습 필요";
+      return `<span class="${cls}"><span aria-hidden="true">${mark[k]} </span>${esc(s.short)}<span class="sr"> ${word}</span></span>`;
+    }).join("");
+    return `<div class="row"><div class="top"><span class="nm">${esc(a.name)}</span><span class="trk" aria-hidden="true"><i style="width:${right / subs.length * 100}%"></i></span><span class="ct">${right} / ${subs.length}</span></div><div class="chips">${chips}</div></div>`;
+  }).join("");
+  const names = list => list.length ? list.map(s => `${esc(areaById[s.area].name)} – ${esc(s.short)}`).join(", ") : "없음";
+  const supp = state.suppAsked === 0 ? "보충 문제 없음" : `보충 문제 ${state.suppCorrect} / ${state.suppAsked} 정답`;
+  const summary = `
+    <div style="display:flex;flex-direction:column;gap:6px">
+      ${who}
+      <p class="when">${state.attempt}회차 · ${fmtDate(state.finishedAt)} 완료</p>
+    </div>
+    <div class="res-top"><span class="score">${state.score}<small>점</small></span><span class="pl g" style="margin-bottom:6px">${supp}</span></div>
+    <div class="rows" aria-label="영역별 본 문제 정답 수">${rows}</div>
+    <div class="lists">
+      <div><b>△ 보충 확인:</b><span>${names(partial)}</span></div>
+      <div><b>× 추가 복습 필요:</b><span>${names(review)}</span></div>
+    </div>
+    <p class="small">○ 본 문제 정답 · △ 본 문제는 틀렸지만 보충 문제를 맞힘 · × 보충 문제까지 틀림</p>`;
+  const focus = review.concat(partial);
+  let study;
+  if (allRight) study = `<p class="quote"><span class="k">멋져요!</span><span class="v">“ 모든 개념을 정확히 이해했어요 ”</span><span class="d">10문제를 모두 맞혀 보충 문제가 없었어요.</span></p>`;
+  else {
+    const top = focus.slice(0, 3).map(s => `<p class="quote"><span class="k">${mark[st[s.id]]} ${esc(areaById[s.area].name)}</span><span class="v">“ ${esc(s.name)} ”</span><span class="d">${esc(s.keyPoint)}</span></p>`).join("");
+    const rest = focus.slice(3);
+    study = (allWrong ? `<p class="notice" style="text-align:center">괜찮아요! 틀린 개념을 하나씩 다시 보면 돼요. 아래 개념부터 살펴봐요.</p>` : "")
+      + `<p class="lbl" style="text-align:center">복습할 핵심 개념</p>` + top
+      + (rest.length ? `<p class="small" style="text-align:center">그 밖에 다시 볼 개념: ${rest.map(s => esc(s.name)).join(", ")}</p>` : "");
+  }
+  const guide = `<p class="guide"><b>제출 방법</b> 이 화면을 캡처해 선생님이 안내한 곳에 제출하세요.<br>안드로이드: 전원 + 음량 아래 · 아이폰: 측면 버튼 + 음량 위 · PC: Windows + Shift + S<br>회차는 이 페이지를 연 동안만 세며, 새로고침하면 1회차부터 다시 셉니다.</p>`;
+  const tail = `${study}${guide}<div class="act"><button class="btn" data-act="retry" data-primary>다시 풀기 ↻</button></div>`;
+  return `<div class="screen">
+  <header class="hd"><h1 class="t" tabindex="-1" data-focus>결과</h1><span class="s" lang="en">Result</span><span class="r"><span class="star" aria-hidden="true">✳</span></span></header>
+  <div class="content">
+    <div class="split res">
+      <div style="display:flex;flex-direction:column;gap:10px">${summary}${allRight ? "" : `<p class="more" aria-hidden="true">↓ 복습할 개념은 아래에 있어요</p>`}</div>
+      <div style="display:flex;flex-direction:column;gap:12px">${tail}</div>
+    </div>
+  </div>
+  ${footer(esc(p.name || "이름 미입력"), state.finishedAt ? fmtDate(state.finishedAt) : "")}
+</div>`;
+}
+
+function viewError(v) {
+  return `<div class="teacher"><h1>문항 데이터 오류</h1>
+  <div class="err"><p><b>문항 데이터에 오류가 있어 시작할 수 없습니다.</b> 아래 내용을 고친 뒤 다시 열어 주세요.</p>
+  <ul>${v.errors.map(e => `<li>${esc(e)}</li>`).join("")}</ul></div>
+  ${v.warnings.length ? `<section><h2>경고</h2><ul>${v.warnings.map(e => `<li>${esc(e)}</li>`).join("")}</ul></section>` : ""}</div>`;
+}
+
+/* ============================ 자동 검사 (교사용 점검 파일에서 호출) ============================ */
+function selfTest(runs) {
+  const v = validate();
+  if (v.errors.length) return "데이터 오류가 있어 실행하지 않았습니다.";
+  let planErr = 0, typeErr = 0, suppErr = 0, gradeErr = 0, gradeChecks = 0, adjacentLeft = 0;
+  const seen = {};
+  for (let r = 0; r < runs; r++) {
+    const plan = buildPlan();
+    const subs = new Set(plan.map(p => p.sub));
+    if (plan.length !== TOTAL || subs.size !== TOTAL) planErr++;
+    const tc = {};
+    plan.forEach(p => { const t = subById[p.main.sub].type; tc[t] = (tc[t] || 0) + 1; });
+    if (Object.keys(TYPE_TARGET).some(t => tc[t] !== TYPE_TARGET[t])) typeErr++;
+    if (plan.some(p => p.main.sub !== p.sub || p.reserve.sub !== p.sub || p.main.id === p.reserve.id)) suppErr++;
+    if (plan.some((p, i) => i > 0 && plan[i - 1].area === p.area)) adjacentLeft++;
+    plan.forEach(p => {
+      seen[p.main.id] = (seen[p.main.id] || 0) + 1;
+      [p.main, p.reserve].forEach(item => {
+        const order = shuffle(item.choices.map(c => c.id));
+        const answerText = choiceText(item, item.answer);
+        order.forEach(cid => {                         // 화면의 네 자리를 모두 눌러 봄
+          gradeChecks++;
+          const expected = choiceText(item, cid) === answerText;
+          if (isCorrect(item, cid) !== expected) gradeErr++;
+        });
+      });
+    });
+  }
+  const never = ITEMS.filter(it => !seen[it.id]).map(it => it.id);
+  return [
+    `실행 횟수: ${runs}회`,
+    `출제 규칙 위반(세부 평가 요소마다 1문제): ${planErr}건`,
+    `문항 유형 비율(3:4:3) 위반: ${typeErr}건`,
+    `보충 문제 짝 오류: ${suppErr}건`,
+    `채점 확인 ${gradeChecks.toLocaleString()}번 중 오류: ${gradeErr}건`,
+    `같은 영역이 연달아 나온 회차: ${adjacentLeft}회 (50번 다시 섞어도 피하지 못한 경우)`,
+    `본 문제로 한 번도 나오지 않은 문항: ${never.length ? never.join(", ") : "없음"}`,
+    (planErr + typeErr + suppErr + gradeErr) === 0 ? "→ 통과" : "→ 확인 필요"
+  ].join("\n");
+}
+
+/* ============================ 그리기 · 입력 ============================ */
+function render(focus) {
+  const views = { start: viewStart, q: viewQuestion, concept: viewConcept, result: viewResult };
+  $app.innerHTML = views[state.phase]();
+  readyAt = performance.now() + INPUT_GUARD_MS;
+  window.scrollTo(0, 0);
+  let el = null;
+  if (focus === "next") {
+    el = $app.querySelector("#fb [data-focus]");
+    const fb = document.getElementById("fb");
+    if (fb) fb.scrollIntoView({ block: "nearest" });
+    const opts = $app.querySelector(".opts");
+    if (opts) window.scrollTo(0, Math.max(0, opts.getBoundingClientRect().top + window.scrollY - 120));
+    if (fb) { const b = fb.getBoundingClientRect(); if (b.bottom > window.innerHeight) window.scrollBy(0, b.bottom - window.innerHeight + 12); }
+  } else el = $app.querySelector("[data-focus]");
+  if (el && state.phase !== "start") el.focus({ preventScroll: true });
+}
+
+$app.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (!b || !$app.contains(b)) return;
+  if (performance.now() < readyAt) return;
+  if (b.getAttribute("aria-disabled") === "true") return;
+  act(b.dataset.act, b.dataset.v);
+});
+$app.addEventListener("input", e => {
+  const k = e.target.dataset && e.target.dataset.pf;
+  if (k) state.profile[k] = e.target.value.trim();
+});
+$app.addEventListener("focusin", e => {
+  if (e.target.tagName === "INPUT") setTimeout(() => e.target.scrollIntoView({ block: "center" }), 300);
+});
+document.addEventListener("keydown", e => {
+  if (["start", "q", "concept", "result"].indexOf(state.phase) < 0) return;
+  const k = e.key;
+  if (e.repeat) { if (/^[1-4]$/.test(k) || k === "Enter" || k === " ") e.preventDefault(); return; }
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (tag === "INPUT") {
+    if (k === "Enter" && state.phase === "start") { e.preventDefault(); const p = $app.querySelector("[data-primary]"); if (p) p.click(); }
+    return;
+  }
+  if (state.phase === "q" && !state.answered && /^[1-4]$/.test(k)) {
+    e.preventDefault();
+    if (performance.now() < readyAt) return;
+    answer(state.order[Number(k) - 1]);
+    return;
+  }
+  if (k === "Enter" && tag !== "BUTTON" && tag !== "A") {
+    const p = $app.querySelector("[data-primary]");
+    if (p) { e.preventDefault(); p.click(); }
+  }
+});
+window.addEventListener("beforeunload", e => {
+  if (state.phase === "q" || state.phase === "concept") { e.preventDefault(); e.returnValue = ""; }
+});
+
+// 학생 화면에는 정답을 보여 주는 기능이 없습니다. 정답표 · 자동 검사는 '교사용_점검.html'에서 이 파일을 불러와 확인합니다.
+function boot() {
+  const v = validate();
+  if (v.errors.length) {
+    state.phase = "error";
+    $app.innerHTML = viewError(v);
+    console.error("[문항 데이터 오류]", v.errors);
+    return;
+  }
+  if (v.warnings.length) console.warn("[문항 데이터 경고]", v.warnings);
+  render();
+}
+boot();
+</script>
+</body>
+</html>
